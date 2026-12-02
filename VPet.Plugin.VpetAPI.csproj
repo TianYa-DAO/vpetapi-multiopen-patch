@@ -1,0 +1,49 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <OutputType>Library</OutputType>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <UseWPF>true</UseWPF>
+    <ImportWindowsDesktopTargets>true</ImportWindowsDesktopTargets>
+    <Nullable>enable</Nullable>
+    <NoWarn>$(NoWarn);CA1416</NoWarn>
+    <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
+    <AssemblyName>VPet.Plugin.VpetAPI</AssemblyName>
+    <RootNamespace>VPet.Plugin.VpetAPI</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Remove="1230_VpetAPIHttp\**" />
+    <EmbeddedResource Remove="1230_VpetAPIHttp\**" />
+    <None Remove="1230_VpetAPIHttp\**" />
+    <Page Remove="1230_VpetAPIHttp\**" />
+    <!-- 依赖调用示例是给单独的依赖 mod 工程复制的模板；
+         编译进本 DLL 会产生第二个 MainPlugin 子类，
+         宿主 CoreMOD 会因 LoadPlug 重复键报“代码插件损坏” -->
+    <Compile Remove="依赖调用例子.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Remove="tools\**" />
+    <EmbeddedResource Remove="tools\**" />
+    <None Remove="tools\**" />
+    <Page Remove="tools\**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="VPet-Simulator.Core" Version="1.1.0.50" />
+    <PackageReference Include="VPet-Simulator.Windows.Interface" Version="1.1.0.50" />
+  </ItemGroup>
+
+  <Target Name="CopyToPluginFolder" AfterTargets="Build">
+    <PropertyGroup>
+      <PluginDir>$(ProjectDir)1230_VpetAPIHttp\plugin\</PluginDir>
+      <PluginDll>$(PluginDir)$(AssemblyName).dll</PluginDll>
+      <PluginPdb>$(PluginDir)$(AssemblyName).pdb</PluginPdb>
+    </PropertyGroup>
+    <MakeDir Directories="$(PluginDir)" />
+    <Copy SourceFiles="$(TargetPath)" DestinationFiles="$(PluginDll)" OverWriteReadOnlyFiles="true" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="$(TargetDir)$(AssemblyName).pdb" DestinationFiles="$(PluginPdb)" OverWriteReadOnlyFiles="true" SkipUnchangedFiles="true" Condition="Exists('$(TargetDir)$(AssemblyName).pdb')" />
+    <Copy SourceFiles="$(TargetDir)0Harmony.dll" DestinationFolder="$(PluginDir)" OverWriteReadOnlyFiles="true" SkipUnchangedFiles="true" Condition="Exists('$(TargetDir)0Harmony.dll')" />
+    <Copy SourceFiles="$(TargetDir)Lib.Harmony.dll" DestinationFolder="$(PluginDir)" OverWriteReadOnlyFiles="true" SkipUnchangedFiles="true" Condition="Exists('$(TargetDir)Lib.Harmony.dll')" />
+  </Target>
+</Project>
